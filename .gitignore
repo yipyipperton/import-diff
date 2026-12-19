@@ -1,0 +1,7 @@
+# Do not commit client data. Only fixtures intentionally stored under site/fixtures.
+*.csv
+!site/fixtures/
+!site/fixtures/*.csv
+.env*
+.DS_Store
+node_modules/

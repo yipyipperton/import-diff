@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Compare Kraken and Koinly transaction exports, review unmatched rows, and download an exception report. Your CSV files stay in your browser.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<title>Import Diff — Crypto import reconciliation</title>
+<link rel="icon" href="./mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<a href="#workspace" class="skip">Skip to comparison</a>
+<header class="header"><div class="frame header-inner">
+<a class="brand" href="./" aria-label="Import Diff home"><img src="./mark.svg" width="36" height="36" alt=""><span>Import Diff</span></a>
+<nav aria-label="Main"><a href="#formats">Guide</a><a href="https://github.com/yipyipperton/import-diff">GitHub <span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="frame">
+<section class="hero" aria-labelledby="hero-title">
+<div>
+<p class="eyebrow"><span></span> CRYPTO IMPORT RECONCILIATION</p>
+<h1 id="hero-title">See what didn’t<br class="hero-break"> <em>line up.</em></h1>
+<p class="lede">Compare a Kraken ledger with a Koinly export. Review the rows that need a second look instead of checking every transaction by hand.</p>
+<div class="hero-actions"><button class="btn secondary" id="demo" type="button"><span aria-hidden="true">▷</span> Try sample data</button><span class="privacy"><span aria-hidden="true">✓</span> Files stay in this browser</span></div>
+</div>
+<div class="visual" aria-hidden="true"><div class="visual-head"><span><i></i> THE COMPARISON</span><span>01 / 02</span></div><div class="visual-body">
+<div class="visual-col"><span>KRAKEN LEDGER</span><b>0.085 BTC</b><b>1.200 ETH</b><b class="warning">0.360 SOL</b></div>
+<div class="visual-mid"><span></span><b>✓</b><b>✓</b><b>!</b></div>
+<div class="visual-col"><span>KOINLY EXPORT</span><b>0.085 BTC</b><b>1.200 ETH</b><b class="empty">—</b></div>
+</div><div class="visual-bottom"><span>●</span> Separate matches from exceptions.</div></div>
+</section>
+<section id="workspace" class="panel" aria-labelledby="workspace-title">
+<div class="panel-head"><div><p class="eyebrow">01 / COMPARE</p><h2 id="workspace-title">New comparison</h2><p>Start with two CSVs for the same Kraken account and date range.</p></div><button id="reset" class="btn quiet" type="button" hidden>Clear files</button></div>
+<form id="compare-form">
+<div class="uploads">
+<label class="upload" data-drop="kraken"><input id="kraken" type="file" accept=".csv,text/csv" aria-describedby="kraken-note"><span class="upload-top"><span class="source-icon kraken-icon" aria-hidden="true">K</span><span class="upload-arrow" aria-hidden="true">↑</span></span><strong>Kraken ledger</strong><span id="kraken-note" class="upload-note">Export your ledger history as CSV.</span><span class="file-caption" id="kraken-caption">Choose CSV or drop it here</span></label>
+<label class="upload" data-drop="koinly"><input id="koinly" type="file" accept=".csv,text/csv" aria-describedby="koinly-note"><span class="upload-top"><span class="source-icon koinly-icon" aria-hidden="true">K</span><span class="upload-arrow" aria-hidden="true">↑</span></span><strong>Koinly transactions</strong><span id="koinly-note" class="upload-note">Use “Bulk edit in Excel”, not Tax Reports.</span><span class="file-caption" id="koinly-caption">Choose CSV or drop it here</span></label>
+</div>
+<div id="scope" class="scope" hidden>
+<div class="scope-grid"><label>Kraken wallet in Koinly<select id="wallet" required></select></label><label>Start date (UTC)<input id="start" type="date" required></label><label>End date (UTC)<input id="end" type="date" required></label></div>
+<label class="confirm"><input type="checkbox" id="confirm" required><span>I’ve confirmed that both files cover this wallet and date range. The suggested dates only reflect rows in the files.</span></label>
+</div>
+<p id="error" class="error" role="alert" hidden></p>
+<div class="panel-foot"><p id="file-status" role="status">No files selected <span aria-hidden="true">·</span> 5 MiB max per CSV</p><button id="compare" class="btn primary" type="submit" disabled>Compare exports <span aria-hidden="true">→</span></button></div>
+</form>
+</section>
+<section id="report" class="panel report" aria-labelledby="report-title" hidden>
+<div class="panel-head"><div><p class="eyebrow">02 / REVIEW <span id="sample-badge" class="sample-badge" hidden>FICTIONAL DATA</span></p><h2 id="report-title" tabindex="-1">Comparison report</h2><p id="report-meta"></p></div><button id="download" class="btn secondary" type="button"><span aria-hidden="true">↓</span> Download exceptions CSV</button></div>
+<div id="metrics" class="metrics" aria-label="Report totals"></div>
+<p class="report-note">Unpaired means no match in these two exports under the current rules. It doesn’t prove a transaction is missing or that anything should be changed.</p>
+<div class="toolbar"><label>Show <select id="filter"><option value="exceptions">Exceptions</option><option value="all">All compared</option><option value="krakenOnly">Kraken only</option><option value="koinlyOnly">Koinly only</option><option value="ambiguous">Ambiguous</option><option value="matched">Matched</option><option value="excluded">Excluded rows</option></select></label><p id="range-caption" role="status"></p></div>
+<div id="results"></div>
+<div id="pager" class="pager" hidden><button class="btn quiet" id="prev" type="button">← Previous</button><button class="btn quiet" id="next" type="button">Next →</button></div>
+</section>
+<section id="formats" class="guide" aria-labelledby="formats-title"><div><p class="eyebrow">BEFORE YOU START</p><h2 id="formats-title">The right files.<br>The right scope.</h2></div><div class="guide-items">
+<details><summary>Where do I get the two exports?</summary><p>In Kraken, export <strong>Ledger history</strong> (not Trades). In Koinly, open <strong>Transactions → ⋯ → Bulk edit in Excel → Export</strong>. Koinly limits that CSV to paid tax years. Keep the original CSV headers and use the same account and period.</p><p><a href="https://support.kraken.com/articles/360001169383-how-to-interpret-ledger-history-fields">Kraken ledger fields ↗</a> · <a href="https://support.koinly.io/en/articles/9490043-bulk-edit-in-excel">Koinly export instructions ↗</a></p></details>
+<details><summary>What gets compared?</summary><p>Supported crypto deposits and withdrawals for your selected Kraken wallet, including its side of a merged Koinly transfer. Trades, fiat and unsupported records are not reconciled. Check the excluded rows and review ambiguous candidates yourself.</p></details>
+<details><summary>Where do my files go?</summary><p>The comparison engine runs in this browser. No account connections, file uploads, analytics or server-side storage. Clearing the session drops the working files from the app. Any report you download remains on your device.</p></details>
+</div></section>
+</main>
+<footer class="frame footer"><span><strong>Import Diff</strong> <span class="muted">· Review, not tax advice</span></span><a href="https://github.com/yipyipperton/import-diff">Source &amp; methodology ↗</a></footer>
+<noscript><p class="frame">Enable JavaScript to compare files locally.</p></noscript>
+</body>
+</html>
